@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Analyse des vœux de première vers terminale</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root { --primary: #1e3a8a; --secondary: #64748b; --gen-color: #3b82f6; --tech-color: #f59e0b; --fav: #10b981; --res: #f59e0b; --def: #ef4444; --logo-bg-dark: #1e3a8a; --logo-bg-light: #f1f5f9; --logo-text: #ffffff; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f8fafc; padding: 20px; color: #1e293b; }
+        .container { max-width: 1300px; margin: auto; background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        
+        /* HEADER AVEC LOGO */
+        .header-area { display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px solid #f1f5f9; }
+        .logo-placeholder { width: 100px; height: 100px; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); flex-shrink: 0; }
+        .header-text { text-align: left; }
+        h1 { color: var(--primary); margin: 0; font-size: 2.2em; line-height: 1.1; }
+        .subtitle { color: #64748b; font-size: 1.2em; font-weight: 500; margin-top: 5px; }
+
+        .step { background: #ffffff; border: 1px solid #e2e8f0; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        .mapping-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .mef-config { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 15px 0; }
+        .mef-list { max-height: 180px; overflow-y: auto; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fcfcfc; }
+        .mef-item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.85em; }
+        select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; background: #fff; }
+        
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        button { flex: 1; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; border: none; transition: 0.2s; font-size: 1em; }
+        .btn-main { background: var(--primary); color: white; }
+        .btn-reset { background: var(--secondary); color: white; }
+        .btn-print { background: #10b981; color: white; }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        .results { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 30px; }
+        .card { padding: 25px; border-radius: 12px; background: white; border: 1px solid #e2e8f0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .card h2 { margin-top: 0; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+        .badge-total { background: #f1f5f9; color: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 0.6em; border: 1px solid #e2e8f0; }
+        
+        .gen { border-top: 8px solid var(--gen-color); }
+        .tech { border-top: 8px solid var(--tech-color); }
+        
+        h4 { background: #f1f5f9; padding: 8px; border-radius: 4px; color: #475569; margin-top: 25px; border-left: 4px solid var(--secondary); }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        td { border-bottom: 1px solid #f1f5f9; padding: 8px; text-align: left; font-size: 0.85em; }
+        .count { font-weight: bold; color: var(--primary); text-align: right; width: 45px; }
+        
+        .avis-FAV { color: var(--fav); font-weight: bold; }
+        .avis-RES { color: var(--res); font-weight: bold; }
+        .avis-DEF { color: var(--def); font-weight: bold; }
+
+        .hidden { display: none; }
+        @media print {
+            .step, .btn-group, .header-area h1 { display: none; }
+            .header-area { justify-content: flex-start; border: none; margin-bottom: 20px; }
+            .subtitle { font-size: 1.5em; margin-top: 10px; display: block; text-align: left; }
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; border: none; width: 100%; padding: 0; }
+            .results { display: block; }
+            .card { break-inside: avoid; margin-bottom: 40px; border: 2px solid #eee; page-break-after: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-area">
+        <div class="logo-placeholder">
+            <svg viewBox="0 0 100 100" version="1.1" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10,10 L90,10 L90,70 C90,85 70,95 50,95 C30,95 10,85 10,70 Z" fill="var(--logo-bg-light)" stroke="#cbd5e1" stroke-width="1"/>
+                
+                <path d="M10,10 L50,10 L50,95 C30,95 10,85 10,70 Z" fill="var(--logo-bg-dark)"/>
+                
+                <circle cx="35" cy="40" r="15" fill="none" stroke="#60a5fa" stroke-width="4" stroke-dasharray="70,30" transform="rotate(-90 35 40)"/>
+                <circle cx="35" cy="40" r="8" fill="#60a5fa"/>
+
+                <path d="M65,30 L65,70" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                <path d="M65,70 L80,50 L50,50 Z" fill="#94a3b8"/> <text x="50" y="65" font-family="Segoe UI, sans-serif" font-weight="bold" font-size="28" fill="var(--logo-text)" text-anchor="middle">P R</text>
+            </svg>
+        </div>
+        <div class="header-text">
+            <h1>Analyse des vœux de première vers terminale</h1>
+            <div class="subtitle">par Anthony Gallot</div>
+        </div>
+    </div>
+
+    <div class="step" id="step1">
+        <h3>📂 1. Charger le fichier Excel (1 seule ligne d'en-tête)</h3>
+        <input type="file" id="fileInput" accept=".xlsx, .xls, .csv">
+    </div>
+
+    <div class="step hidden" id="step2">
+        <h3>⚙️ 2. Configuration des colonnes</h3>
+        <div class="mapping-grid" id="mappingGrid"></div>
+        
+        <p><b>Répartition des MEF par filière :</b></p>
+        <div class="mef-config">
+            <div>
+                <label style="color:var(--gen-color); font-weight:bold;">🎓 Voie GÉNÉRALE</label>
+                <div id="listGen" class="mef-list"></div>
+            </div>
+            <div>
+                <label style="color:var(--tech-color); font-weight:bold;">🛠️ Voie TECHNO</label>
+                <div id="listTech" class="mef-list"></div>
+            </div>
+        </div>
+        
+        <div class="btn-group">
+            <button class="btn-main" onclick="lancerAnalyse()">🚀 Lancer l'analyse</button>
+            <button class="btn-reset" onclick="reinitialiser()">🔄 Reset</button>
+        </div>
+    </div>
+
+    <div id="results" class="results hidden">
+        <div class="card gen">
+            <h2>🎓 Voie Générale <span id="totalGen" class="badge-total">0 élèves</span></h2>
+            <div id="outGen"></div>
+        </div>
+        <div class="card tech">
+            <h2>🛠️ Voie Technologique <span id="totalTech" class="badge-total">0 élèves</span></h2>
+            <div id="outTech"></div>
+        </div>
+    </div>
+    
+    <div class="btn-group hidden" id="printGroup">
+        <button class="btn-print" onclick="window.print()">🖨️ Imprimer le rapport</button>
+        <button class="btn-reset" onclick="exportCSV()">📥 Export CSV</button>
+    </div>
+</div>
+
+<script>
+    let rawData = [];
+    let headers = [];
+
+    document.getElementById('fileInput').onchange = e => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const data = new Uint8Array(event.target.result);
+            const workbook = XLSX.read(data, {type: 'array'});
+            rawData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: "" });
+            if (rawData.length > 0) {
+                headers = Object.keys(rawData[0]);
+                setupInterface();
+                document.getElementById('step2').classList.remove('hidden');
+                document.getElementById('step1').classList.add('hidden');
+            }
+        };
+        reader.readAsArrayBuffer(e.target.files[0]);
+    };
+
+    function setupInterface() {
+        const grid = document.getElementById('mappingGrid');
+        grid.innerHTML = '';
+        const config = { mapOri: 'Orientation', mapS1: 'Spécialité 1', mapS2: 'Spécialité 2', mapOpt: 'Options', mapAvis: 'Réponse', mapMotiv: 'Motivation' };
+        
+        for (let key in config) {
+            let div = document.createElement('div');
+            div.innerHTML = `<label>${config[key]}</label><select id="${key}"></select>`;
+            grid.appendChild(div);
+            let sel = div.querySelector('select');
+            sel.innerHTML = '<option value="">-- Ignorer --</option>';
+            headers.forEach(h => {
+                let opt = document.createElement('option');
+                opt.value = h; opt.textContent = h;
+                if (h.toLowerCase().includes(config[key].toLowerCase())) opt.selected = true;
+                sel.appendChild(opt);
+            });
+            if(key === 'mapOri') sel.onchange = updateMefLists;
+        }
+        updateMefLists();
+    }
+
+    function updateMefLists() {
+        const oriCol = document.getElementById('mapOri').value;
+        if(!oriCol) return;
+        const uniqueOris = [...new Set(rawData.map(r => (r[oriCol] || "").toString().trim()))].filter(x => x !== "");
+        const listGen = document.getElementById('listGen'); const listTech = document.getElementById('listTech');
+        listGen.innerHTML = ''; listTech.innerHTML = '';
+        uniqueOris.forEach(ori => {
+            let isGen = ori.toUpperCase().includes('GEN');
+            listGen.innerHTML += `<div class="mef-item"><input type="checkbox" class="chk-gen" data-name="${ori}" ${isGen?'checked':''}> ${ori}</div>`;
+            listTech.innerHTML += `<div class="mef-item"><input type="checkbox" class="chk-tech" data-name="${ori}" ${!isGen?'checked':''}> ${ori}</div>`;
+        });
+    }
+
+    function lancerAnalyse() {
+        const m = { 
+            ori: document.getElementById('mapOri').value, 
+            s1: document.getElementById('mapS1').value, 
+            s2: document.getElementById('mapS2').value, 
+            opt: document.getElementById('mapOpt').value, 
+            avis: document.getElementById('mapAvis').value, 
+            motiv: document.getElementById('mapMotiv').value 
+        };
+        const genMefs = Array.from(document.querySelectorAll('.chk-gen:checked')).map(i => i.dataset.name);
+        const techMefs = Array.from(document.querySelectorAll('.chk-tech:checked')).map(i => i.dataset.name);
+
+        const createStat = () => ({ total: 0, mef: {}, spe: {}, opt: {}, doublets: {}, avis: { "Favorable":0, "Réservé":0, "Défavorable":0 }, motiv: {} });
+        const stats = { gen: createStat(), tech: createStat() };
+
+        rawData.forEach(row => {
+            const ori = (row[m.ori] || "").toString().trim();
+            let type = genMefs.includes(ori) ? 'gen' : (techMefs.includes(ori) ? 'tech' : null);
+            if (!type) return;
+
+            stats[type].total++;
+            add(stats[type].mef, ori);
+            add(stats[type].spe, row[m.s1]);
+            add(stats[type].spe, row[m.s2]);
+            
+            let s1 = (row[m.s1] || "").toString().trim();
+            let s2 = (row[m.s2] || "").toString().trim();
+            if(s1 && s2) add(stats[type].doublets, [s1, s2].sort().join(" + "));
+
+            let optRaw = (row[m.opt] || "").toString();
+            if (optRaw) optRaw.split(';').forEach(o => add(stats[type].opt, o.trim()));
+
+            let avisVal = (row[m.avis] || "").toString();
+            if(avisVal.includes("Fav")) stats[type].avis["Favorable"]++;
+            else if(avisVal.includes("Rés")) stats[type].avis["Réservé"]++;
+            else if(avisVal.includes("Déf")) stats[type].avis["Défavorable"]++;
+
+            add(stats[type].motiv, row[m.motiv]);
+        });
+
+        document.getElementById('results').classList.remove('hidden');
+        document.getElementById('printGroup').classList.remove('hidden');
+        document.getElementById('totalGen').innerText = `${stats.gen.total} élèves`;
+        document.getElementById('totalTech').innerText = `${stats.tech.total} élèves`;
+        
+        renderCard('outGen', stats.gen); renderCard('outTech', stats.tech);
+    }
+
+    function add(obj, val) {
+        if (!val || val.toString().trim() === "" || val === "0") return;
+        let v = val.toString().trim();
+        obj[v] = (obj[v] || 0) + 1;
+    }
+
+    function renderCard(id, d) {
+        let h = `<h4>📈 Synthèse des Avis</h4>
+            <table>
+                <tr class="avis-FAV"><td>Favorables</td><td class="count">${d.avis.Favorable}</td></tr>
+                <tr class="avis-RES"><td>Réservés</td><td class="count">${d.avis.Réservé}</td></tr>
+                <tr class="avis-DEF"><td>Défavorables</td><td class="count">${d.avis.Défavorable}</td></tr>
+            </table>`;
+        
+        if(Object.keys(d.motiv).length > 0) h += `<h4>📝 Motivations</h4>${table(d.motiv)}`;
+        h += `<h4>📍 Effectifs MEF</h4>${table(d.mef)}`;
+        if(Object.keys(d.doublets).length > 0) h += `<h4>🔗 Combinaisons Spé</h4>${table(d.doublets)}`;
+        if(Object.keys(d.spe).length > 0) h += `<h4>🧪 Spécialités (Cumul)</h4>${table(d.spe)}`;
+        
+        // Les options sont toujours affichées, même à 0 pour la cohérence
+        h += `<h4>🎨 Options</h4>${table(d.opt)}`;
+        
+        document.getElementById(id).innerHTML = h;
+    }
+
+    function table(obj) {
+        let keys = Object.keys(obj).sort((a,b) => obj[b] - obj[a]);
+        if(keys.length === 0) return "<p style='color:gray; font-size:0.8em; padding:8px;'>Aucune donnée</p>";
+        let t = "<table>";
+        keys.forEach(k => t += `<tr><td>${k}</td><td class="count">${obj[k]}</td></tr>`);
+        return t + "</table>";
+    }
+
+    function reinitialiser() { location.reload(); }
+
+    function exportCSV() {
+        let csv = "Filiere;Categorie;Libelle;Total\n";
+        ['outGen', 'outTech'].forEach(id => {
+            const filiere = id === 'outGen' ? 'Generale' : 'Techno';
+            const cards = document.getElementById(id);
+            cards.querySelectorAll('h4').forEach((h4) => {
+                const cat = h4.innerText;
+                const nextTab = h4.nextElementSibling;
+                if(nextTab && nextTab.tagName === 'TABLE') {
+                    nextTab.querySelectorAll('tr').forEach(tr => {
+                        const tds = tr.querySelectorAll('td');
+                        if(tds.length === 2) csv += `${filiere};${cat};${tds[0].innerText};${tds[1].innerText}\n`;
+                    });
+                }
+            });
+        });
+        const blob = new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.setAttribute("download", "bilan_orientation_gallot.csv");
+        link.click();
+    }
+</script>
+</body>
+</html>
